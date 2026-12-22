@@ -1,0 +1,65 @@
+{
+  "host": "127.0.0.1",
+  "port": 3010,
+  "aliases": {
+    "qwen35-35b": "horde/koboldcpp/Qwen3.5-35B-A3B-heretic-v2",
+    "qwen35-9b": "horde/koboldcpp/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-Q4_K_M",
+    "g4-26b": "horde/koboldcpp/G4-MeroMero-26B-A4B-it-uncensored-heretic",
+    "gemma4-e4b": "horde/koboldcpp/Gemma-4-E4B-it-Ultra-Uncensored-Heretic"
+  },
+  "providers": {
+    "apillmfree": {
+      "enabled": true,
+      "baseUrl": "https://api.apillmfree.com/v1",
+      "model": "free-ai",
+      "contextTokens": 32000,
+      "maxOutCap": 2048,
+      "timeoutMs": 90000
+    },
+    "horde": {
+      "enabled": true,
+      "baseUrl": "https://aihorde.net/api/v2",
+      "oaiBaseUrl": "https://oai.aihorde.net/v1",
+      "apiKeyFile": "C:\\Users\\obss\\.codex\\uncensored-hub\\keys\\horde-key.txt",
+      "defaultModel": "koboldcpp/Qwen3.5-35B-A3B-heretic-v2",
+      "models": [
+        "koboldcpp/Qwen3.5-35B-A3B-heretic-v2",
+        "koboldcpp/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-Q4_K_M",
+        "koboldcpp/G4-MeroMero-26B-A4B-it-uncensored-heretic",
+        "koboldcpp/G4-MeroMero-26B-A4B-it-uncensored-heretic.i1-IQ4_XS",
+        "koboldcpp/Gemma-4-E4B-it-Ultra-Uncensored-Heretic",
+        "koboldcpp/L3-8B-Stheno-v3.2",
+        "koboldcpp/L3-8B-Lunaris-v1.i1-Q4_K_M",
+        "koboldcpp/Llama-3-Lumimaid-8B-v0.1",
+        "koboldcpp/debug-Gemma-4-E2B-it-ARA-Abliterated.i1",
+        "koboldcpp/debug-Vesper-26B-A4B-Nocturne.i1-Q4_K_M_hb16",
+        "koboldcpp/mini-magnum-12b-v1.1",
+        "aphrodite/TheDrummer/Skyfall-31B-v4.2"
+      ],
+      "pollIntervalMs": 2500,
+      "timeoutMs": 600000,
+      "nsfw": false
+    },
+    "kitani": {
+      "enabled": true,
+      "baseUrl": "https://api.kitani.ai/v1",
+      "apiKeyFile": "C:\\Users\\obss\\.codex\\uncensored-hub\\keys\\kitani-key.txt",
+      "models": [
+        "qwen/qwen4-35b-a3b-uncensored",
+        "qwen/qwen4-35b-a3b-abliterated",
+        "qwen/qwen3.8-27b-uncensored"
+      ],
+      "timeoutMs": 120000
+    },
+    "inferway": {
+      "enabled": true,
+      "baseUrl": "https://api.inferway.ai/v1",
+      "apiKeyFile": "C:\\Users\\obss\\.codex\\uncensored-hub\\keys\\inferway-key.txt",
+      "models": [
+        "qwen/qwen4-35b-a3b-uncensored",
+        "inferway/qwen3.8-27b-uncensored"
+      ],
+      "timeoutMs": 120000
+    }
+  }
+}
