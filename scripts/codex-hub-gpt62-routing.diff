@@ -1,0 +1,104 @@
+diff --git a/C:/Users/obss/.codex/hub/codex-hub.js.bak-gpt62-20261222-185225 b/work/codex-hub.js
+index 53863a7..610dd18 100644
+--- a/C:/Users/obss/.codex/hub/codex-hub.js.bak-gpt62-20261222-185225
++++ b/work/codex-hub.js
+@@ -290,6 +290,88 @@ async function handleDsAuto(req, res, body, parsed, model) {
+   }
+ }
+ 
++// ---- gpt-6.2 pinned models: 1min (onemin 7870) -> wb2api (7863) -> welfare fallback ----
++// 2026-12-22 实测：onemin 429 insufficient_quota；wb2api 400 model_unavailable (not allowed for account type)；
++// jarvis/openminds 不提供 6.2。因此置顶条目在两条 6.2 通道都不通时自动回退同系列可用模型（日志留痕）。
++const GPT62_FALLBACK = { 'gpt-6.2-astra': 'gpt-6-astra', 'gpt-6.2-sol': 'gpt-6.1-sol' };
++
++function attemptProxy(req, res, target, bodyBuf, model) {
++  return new Promise((resolve) => {
++    const headers = Object.assign({}, req.headers);
++    headers.host = target.port === 443 ? target.host : target.host + ':' + target.port;
++    if (target === WB && wbKey) headers.authorization = 'Bearer ' + wbKey;
++    if (target === ZCODE && zcodeKey) headers.authorization = 'Bearer ' + zcodeKey;
++    if (target === XQ && xqKey) headers.authorization = 'Bearer ' + xqKey;
++    headers['content-length'] = String(bodyBuf.length);
++    const lib = target.https ? https : http;
++    const up = lib.request({ host: target.host, port: target.port, method: req.method, path: req.url, headers }, (ur) => {
++      const st = ur.statusCode || 0;
++      if (st >= 400) {
++        const chunks = [];
++        ur.on('data', (c) => chunks.push(c));
++        ur.on('end', () => resolve({ ok: false, status: st, body: Buffer.concat(chunks) }));
++        ur.on('error', () => resolve({ ok: false, status: 502, body: Buffer.from('') }));
++        return;
++      }
++      // Peek at the head of the body: some bridges report upstream failure as HTTP 200 + SSE "response.failed".
++      const chunks = [];
++      let decided = false;
++      const decide = () => {
++        if (decided) return;
++        decided = true;
++        const buf = Buffer.concat(chunks);
++        const s = buf.toString('utf8');
++        if (s.indexOf('response.failed') >= 0) {
++          ur.on('error', () => { /* drain */ });
++          ur.resume();
++          resolve({ ok: false, status: 502, body: buf });
++          return;
++        }
++        res.writeHead(st, ur.headers);
++        res.write(buf);
++        ur.on('data', (c) => res.write(c));
++        ur.on('end', () => { res.end(); resolve({ ok: true, status: st }); });
++        ur.on('error', () => { try { res.end(); } catch (e) { /* ignore */ } resolve({ ok: true, status: st }); });
++      };
++      ur.on('data', (c) => {
++        if (decided) return;
++        chunks.push(c);
++        if (Buffer.concat(chunks).length >= 250) decide();
++      });
++      ur.on('end', () => { if (!decided) decide(); });
++      ur.on('error', () => { if (!decided) { decided = true; resolve({ ok: false, status: 502, body: Buffer.from('') }); } });
++    });
++    up.on('error', (e) => resolve({ ok: false, status: 502, body: Buffer.from(JSON.stringify({ error: { message: 'upstream ' + target.port + ' ' + ((e && e.message) || e), type: 'upstream_error' } })) }));
++    res.on('close', () => { if (!res.writableEnded) up.destroy(); });
++    up.end(bodyBuf);
++  });
++}
++
++async function handleGpt62(req, res, body, parsed, model) {
++  const started = Date.now();
++  const fallback = GPT62_FALLBACK[model] || 'gpt-6-astra';
++  const attempts = [
++    { name: 'onemin', target: ONEMIN, model: model },
++    { name: 'wb2api', target: WB, model: model },
++    { name: 'welfare', target: WELFARE, model: fallback },
++  ];
++  let last = null;
++  for (const a of attempts) {
++    const payload = Buffer.from(JSON.stringify(Object.assign({}, parsed, { model: a.model })), 'utf8');
++    const r = await attemptProxy(req, res, a.target, payload, a.model);
++    if (r.ok) {
++      log('G62 ' + model + ' -> ' + a.name + '(' + a.model + ') ok status=' + r.status + ' ms=' + (Date.now() - started));
++      return;
++    }
++    last = r;
++    log('G62 ' + model + ' -> ' + a.name + '(' + a.model + ') fail status=' + r.status + ' body=' + r.body.toString('utf8').slice(0, 160).replace(/\s+/g, ' '));
++  }
++  if (!res.headersSent) {
++    res.writeHead((last && last.status) || 502, { 'Content-Type': 'application/json; charset=utf-8' });
++    res.end(last && last.body && last.body.length ? last.body : JSON.stringify({ error: { message: 'gpt-6.2: all lanes failed', type: 'upstream_error' } }));
++  }
++}
++
+ function proxy(req, res, target, body, model) {
+   const headers = Object.assign({}, req.headers);
+   headers.host = target.port === 443 ? target.host : target.host + ':' + target.port;
+@@ -366,6 +448,10 @@ const server = http.createServer(async (req, res) => {
+       await handleDsAuto(req, res, body, parsedBody, model);
+       return;
+     }
++    if (req.method === 'POST' && (model === 'gpt-6.2-astra' || model === 'gpt-6.2-sol') && parsedBody) {
++      await handleGpt62(req, res, body, parsedBody, model);
++      return;
++    }
+     const target = targetFor(model);
+     let out = body;
+     if (target === ZCODE && body.length) {
