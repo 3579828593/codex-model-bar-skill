@@ -10,7 +10,9 @@
     "kilo-auto-small": "kilo/kilo-free/kilo-auto/small",
     "kilo-nemotron-ultra": "kilo/kilo-free/nvidia/nemotron-3-ultra-550b-a55b:free",
     "kilo-nemotron-lightning": "kilo/kilo-free/nvidia/nemotron-3.5-lightning:free",
-    "llm7-gptoss20b": "llm7/gpt-oss:20b"
+    "llm7-gptoss20b": "llm7/gpt-oss:20b",
+    "ds-cline-v4flash": "kilo/cline/deepseek/deepseek-v4-flash",
+    "ds-amd-v41flash": "kilo/freehub-amd-5/DeepSeek-V4.1-Flash"
   },
   "providers": {
     "apillmfree": {
@@ -73,7 +75,9 @@
         "kilo-free/kilo-auto/free",
         "kilo-free/kilo-auto/small",
         "kilo-free/nvidia/nemotron-3-ultra-550b-a55b:free",
-        "kilo-free/nvidia/nemotron-3.5-lightning:free"
+        "kilo-free/nvidia/nemotron-3.5-lightning:free",
+        "cline/deepseek/deepseek-v4-flash",
+        "freehub-amd-5/DeepSeek-V4.1-Flash"
       ],
       "timeoutMs": 120000
     },
