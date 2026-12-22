@@ -112,6 +112,19 @@ description: 维护本机 Codex 模型选择栏与模型路由：新增/调整 D
 - 做什么：查 3010/7871 `/health`（掉了自动 `start.cmd` / `hub.ps1 start`）；逐条真发 PONG（`free-ai`、4 个 kilo、`llm7-gptoss20b`），`max_tokens 512`；判据「HTTP 200 且 content 非空 或 reasoning 非空」；AI Horde 只查 `/v1/models` 可达（不排队长测）。
 - 2026-12-22 首跑：`5/7 lanes ok`（4 Kilo + horde models；free-ai 403、llm7 429 如实记 false）。
 
+## 第三批 · DS 免费车道（2026-12-22 晚）
+
+从 dsh 8326 网关（708 模型）里只筛 DS / GPT，实测后新增两条 DS 车道，目录 146 → **148 条**（priority 21/22，`[免费·Cline]` / `[免费·AMD]`）：
+
+| slug | hub 模型 | 来源 | 实测 |
+|---|---|---|---|
+| `unc:ds-cline-v4flash` | `kilo/cline/deepseek/deepseek-v4-flash` | dsh 8326 → Cline 免费池 | 200 PONG；7871 `/v1/responses` 200 `DS-OK`；`codex exec -m` exit=0 出「收到」；1M ctx |
+| `unc:ds-amd-v41flash` | `kilo/freehub-amd-5/DeepSeek-V4.1-Flash` | dsh 8326 → AMD FreeHub | 200 PONG；7871 `/v1/responses` 200 `DS-OK`；1M ctx |
+
+- 两条都复用 `providers.kilo`（baseUrl 8326）；aliases 加 `ds-cline-v4flash`、`ds-amd-v41flash`；`providers.kilo.models` 也加了对应 id；`patrol.mjs` CHATS 已加这两个。
+- 本轮 8326 上 DS/GPT 其它候选（排除）：`workbuddy/gpt-6.2-astra|6.3|6|6.1-sol` → 400「当前账号类型暂不支持（personal_free）」；`qoder/dmodel|dfmodel`、`qodercn/dmodel|dfmodel` → 45s 超时；`dsweb/deepseek-chat` → 200 但内容是「[错误] login required」；`bailian-ws/deepseek-v4.1-flash` → 403 free quota exhausted；`intern-ai/...1017` → 429 channel rate limit；`opencode*`/`opencode-zen-free-provider` deepseek free → QUOTA_EXCEEDED。
+- 仍可用（未新增，已在别处）：`workbuddy/deepseek-v4.1-flash`（=wb2api DS 自动）、`dsweb` 无效。
+
 ## 验收证据（2026-12-22）
 
 ```
