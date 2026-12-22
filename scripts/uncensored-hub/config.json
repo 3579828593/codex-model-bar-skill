@@ -5,7 +5,12 @@
     "qwen35-35b": "horde/koboldcpp/Qwen3.5-35B-A3B-heretic-v2",
     "qwen35-9b": "horde/koboldcpp/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-Q4_K_M",
     "g4-26b": "horde/koboldcpp/G4-MeroMero-26B-A4B-it-uncensored-heretic",
-    "gemma4-e4b": "horde/koboldcpp/Gemma-4-E4B-it-Ultra-Uncensored-Heretic"
+    "gemma4-e4b": "horde/koboldcpp/Gemma-4-E4B-it-Ultra-Uncensored-Heretic",
+    "kilo-auto-free": "kilo/kilo-free/kilo-auto/free",
+    "kilo-auto-small": "kilo/kilo-free/kilo-auto/small",
+    "kilo-nemotron-ultra": "kilo/kilo-free/nvidia/nemotron-3-ultra-550b-a55b:free",
+    "kilo-nemotron-lightning": "kilo/kilo-free/nvidia/nemotron-3.5-lightning:free",
+    "llm7-gptoss20b": "llm7/gpt-oss:20b"
   },
   "providers": {
     "apillmfree": {
@@ -48,6 +53,27 @@
         "qwen/qwen4-35b-a3b-uncensored",
         "qwen/qwen4-35b-a3b-abliterated",
         "qwen/qwen3.8-27b-uncensored"
+      ],
+      "timeoutMs": 120000
+    },
+    "llm7": {
+      "enabled": true,
+      "baseUrl": "https://api.llm7.io/v1",
+      "apiKey": "unused",
+      "models": [
+        "gpt-oss:20b"
+      ],
+      "timeoutMs": 120000
+    },
+    "kilo": {
+      "enabled": true,
+      "baseUrl": "http://127.0.0.1:8326/v1",
+      "apiKeyFile": "C:\\Users\\obss\\.dsh\\openai-gateway\\api-key",
+      "models": [
+        "kilo-free/kilo-auto/free",
+        "kilo-free/kilo-auto/small",
+        "kilo-free/nvidia/nemotron-3-ultra-550b-a55b:free",
+        "kilo-free/nvidia/nemotron-3.5-lightning:free"
       ],
       "timeoutMs": 120000
     },
