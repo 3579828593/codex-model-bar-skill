@@ -1,0 +1,63 @@
+diff --git a/C:/Users/obss/.codex/hub/codex-hub.js.bak-unc-20261222-182353 b/work/codex-hub.js
+index 64f5c6a..53863a7 100644
+--- a/C:/Users/obss/.codex/hub/codex-hub.js.bak-unc-20261222-182353
++++ b/work/codex-hub.js
+@@ -19,6 +19,7 @@ const PORT = Number(process.env.CODEX_HUB_PORT || 7871);
+ const WB = { host: '127.0.0.1', port: Number(process.env.CODEX_HUB_WB2API_PORT || 7863) };
+ const ONEMIN = { host: '127.0.0.1', port: Number(process.env.CODEX_HUB_ONEMIN_PORT || 7870) };
+ const KILO = { host: '127.0.0.1', port: Number(process.env.CODEX_HUB_KILO_PORT || 8791) };
++const UNC = { host: '127.0.0.1', port: Number(process.env.CODEX_HUB_UNCENSORED_PORT || 3010) };
+ const ZCODE = { host: '127.0.0.1', port: Number(process.env.CODEX_HUB_ZCODE_PORT || 6780) };
+ const WB_KEY_FILE = process.env.CODEX_HUB_WB2API_KEY_FILE || 'D:\\_ai-switch\\apps\\wb2api\\.apikey';
+ const ZCODE_KEY_FILE = process.env.CODEX_HUB_ZCODE_KEY_FILE || 'C:\\Users\\obss\\.codex\\hub\\zcode-key.txt';
+@@ -108,6 +109,7 @@ function targetFor(model) {
+   if (!m) return WB;
+   if (m.toLowerCase().indexOf(ZCODE_PREFIX) === 0) return ZCODE;
+   if (m.indexOf('kilo-free/') === 0) return KILO;
++  if (m.toLowerCase().indexOf('unc:') === 0) return UNC;
+   if (WELFARE_MODELS.has(m)) return WELFARE;
+   if (m.indexOf('us.anthropic.') === 0 || oneminIds.has(m)) return ONEMIN;
+   if (m.indexOf('claude-') === 0) return XQ;
+@@ -149,6 +151,7 @@ async function handleModels(res) {
+     fetchJson(ZCODE.host, ZCODE.port, '/v1/models', zcodeKey ? { authorization: 'Bearer ' + zcodeKey } : {}),
+     fetchJson(WELFARE.host, WELFARE.port, '/v1/models'),
+     xqKey ? fetchJson(XQ.host, XQ.port, '/v1/models', { authorization: 'Bearer ' + xqKey }, true) : Promise.resolve(null),
++    fetchJson(UNC.host, UNC.port, '/v1/models'),
+   ]);
+   const data = [];
+   const seen = new Set();
+@@ -156,7 +159,8 @@ async function handleModels(res) {
+     const src = both[i];
+     for (const m of ((src && src.data) || [])) {
+       if (!m || !m.id) continue;
+-      const item = i === 2 ? Object.assign({}, m, { id: ZCODE_PREFIX + m.id }) : m;
++      const item = i === 2 ? Object.assign({}, m, { id: ZCODE_PREFIX + m.id })
++        : i === 5 ? Object.assign({}, m, { id: 'unc:' + m.id }) : m;
+       if (!seen.has(item.id)) { seen.add(item.id); data.push(item); }
+     }
+   }
+@@ -336,6 +340,7 @@ const server = http.createServer(async (req, res) => {
+         ok: true, service: 'codex-hub', port: PORT,
+         wb2api: WB.port, onemin: ONEMIN.port, oneminModels: oneminIds.size, zcode: ZCODE.port,
+         welfare: WELFARE.port, hasXqKey: !!xqKey,
++        uncensored: UNC.port,
+         hasWbKey: !!wbKey, hasZcodeKey: !!zcodeKey, hasAntKey: !!antKey,
+         dsAuto: DS_AUTO_MODEL, antModel: ANT_MODEL,
+         channels: channelState,
+@@ -373,6 +378,16 @@ const server = http.createServer(async (req, res) => {
+         }
+       } catch (e) { /* leave body as-is */ }
+     }
++    if (target === UNC && body.length) {
++      try {
++        const j = JSON.parse(body.toString('utf8'));
++        if (j && typeof j.model === 'string' && j.model.toLowerCase().indexOf('unc:') === 0) {
++          j.model = j.model.slice(4);
++          out = Buffer.from(JSON.stringify(j), 'utf8');
++          model = j.model;
++        }
++      } catch (e) { /* leave body as-is */ }
++    }
+     proxy(req, res, target, out, model);
+   } catch (e) {
+     log('ERR handler ' + ((e && e.message) || e));
