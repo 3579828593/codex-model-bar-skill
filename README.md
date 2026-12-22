@@ -14,6 +14,8 @@
 | `scripts/uncensored-hub/add-unc-catalog.mjs` | 往 `wb-models-full.json` 写入 `[无限制]` 6 条目记录（自动备份）|
 | `scripts/uncensored-hub/probe.mjs` | 端到端探针（`--horde` 会排队）|
 | `scripts/uncensored-hub/start.cmd` | Windows 启动脚本 |
+| `scripts/uncensored-hub/organize-catalog.mjs` | 参考 GitHub 社区 models.dev：置顶 gpt-6.2 并按 release_date 自动整理 GPT 组 priority |
+| `scripts/codex-hub-gpt62-routing.diff` | `codex-hub.js` 的 gpt-6.2 三级回退（onemin → wb2api → welfare）补丁 |
 | `scripts/codex-hub-routing.diff` | `codex-hub.js` 增加 `unc:` → 3010 路由的补丁 |
 
 ## 模型栏分组（2026-12-22）
@@ -22,6 +24,7 @@
 |---|---|---|
 | `[DS·自动]` / `[DS·CN×n]` / `[DS·G免费]` | `deepseek-v4.1-flash`（默认） | low / high / max |
 | `[GPT·公益]` | `gpt-6-astra`、`gpt-6.1-sol` | low / medium / high / xhigh / max |
+| `[GPT·置顶]` | `gpt-6.2-astra`、`gpt-6.2-sol`（通道不可用时自动回退 gpt-6-astra / gpt-6.1-sol）| low / medium / high / xhigh / max |
 | `[Claude·星桥]` | `claude-sonnet-5-5`、`claude-opus-5-5` … | low / medium / high / xhigh |
 | `[无限制·自动]` / `[无限制·快]` / `[无限制·排队]` | `unc:auto`、`unc:free-ai`、`unc:qwen35-35b` … | low / medium / high（→温度 0.3/0.7/1.0）|
 | `[ZCode免费]` | `zcode:GLM-5.5` … | low / high / max |
