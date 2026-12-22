@@ -66,6 +66,41 @@ const ENTRIES = [
     context_window: 25600,
     priority: -11,
   },
+  {
+    slug: 'unc:kilo-auto-free',
+    display_name: '[免费·Kilo] Kilo Auto Free',
+    description: '白嫖免费池（本机 dsh 8326 → Kilo 网关，免Key）· 自动挑免费模型 · 256K · 默认 medium · 档位=温度映射 · 纯对话（无工具调用）',
+    context_window: 262144,
+    priority: 15,
+  },
+  {
+    slug: 'unc:kilo-auto-small',
+    display_name: '[免费·Kilo] Kilo Auto Small',
+    description: '白嫖免费池（本机 dsh 8326 → Kilo 网关，免Key）· 小型快答 · 256K · 默认 medium · 档位=温度映射 · 纯对话（无工具调用）',
+    context_window: 262144,
+    priority: 16,
+  },
+  {
+    slug: 'unc:kilo-nemotron-ultra',
+    display_name: '[免费·Kilo] Nemotron 3 Ultra 550B',
+    description: '白嫖免费池（本机 dsh 8326 → Kilo 网关，免Key）· NVIDIA Nemotron 3 Ultra 550B (:free) · 1M · 默认 medium · 档位=温度映射 · 纯对话（无工具调用）',
+    context_window: 1000000,
+    priority: 17,
+  },
+  {
+    slug: 'unc:kilo-nemotron-lightning',
+    display_name: '[免费·Kilo] Nemotron 3.5 Lightning',
+    description: '白嫖免费池（本机 dsh 8326 → Kilo 网关，免Key）· NVIDIA Nemotron 3.5 Lightning (:free，带 reasoning) · 1M · 默认 medium · 档位=温度映射 · 纯对话（无工具调用）',
+    context_window: 1000000,
+    priority: 18,
+  },
+  {
+    slug: 'unc:llm7-gptoss20b',
+    display_name: '[免费·LLM7] gpt-oss 20B',
+    description: '白嫖·LLM7 免注册（公共 key=unused）· gpt-oss:20b · 128K · 免费日额度（2026-12-22 实测已用尽，429 约24h后恢复）· 默认 medium · 档位=温度映射 · 纯对话（无工具调用）',
+    context_window: 128000,
+    priority: 19,
+  },
 ];
 
 const raw = fs.readFileSync(CATALOG, 'utf8');
@@ -95,6 +130,7 @@ const built = ENTRIES.map((e) => {
 let insertAt = kept.findIndex((m) => String(m.slug).startsWith('zcode:'));
 if (insertAt < 0) insertAt = kept.length;
 const next = kept.slice(0, insertAt).concat(built, kept.slice(insertAt));
+next.sort((a, b) => a.priority - b.priority);
 const out = Object.assign({}, cat, { models: next });
 
 console.log('before=' + cat.models.length + ' after=' + next.length + ' inserted=' + built.length + ' at index ' + insertAt);
