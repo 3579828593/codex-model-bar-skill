@@ -101,6 +101,20 @@ const ENTRIES = [
     context_window: 128000,
     priority: 19,
   },
+  {
+    slug: 'unc:ds-cline-v4flash',
+    display_name: '[免费·Cline] DeepSeek-V4-Flash',
+    description: '白嫖·Cline 免费池（本机 dsh 8326，免Key）· DeepSeek V4 Flash · 1M · 默认 medium · 档位=温度映射 · 纯对话（无工具调用）',
+    context_window: 1048576,
+    priority: 21,
+  },
+  {
+    slug: 'unc:ds-amd-v41flash',
+    display_name: '[免费·AMD] DeepSeek-V4.1-Flash',
+    description: '白嫖·AMD FreeHub（本机 dsh 8326，免Key）· DeepSeek-V4.1-Flash · 1M · 默认 medium · 档位=温度映射 · 纯对话（无工具调用）',
+    context_window: 1048576,
+    priority: 22,
+  },
 ];
 
 const raw = fs.readFileSync(CATALOG, 'utf8');
