@@ -81,6 +81,30 @@ description: 维护本机 Codex 模型选择栏与模型路由：新增/调整 D
 - 实测 12-22：`gpt-6.2-astra`(2026-11-17)、`gpt-6.2-sol`(2026-11-17) 置顶；`gpt-6.1-sol`(09-29) 与 `gpt-6-astra`(09-04) 互换 priority（-24 / -23）；旧 139 条 missing=0，非 priority 字段只有 refresh 的池数描述在变。
 - `refresh-catalog.js` 的 skip 已把 `gpt-6.2` 前缀并入（与 gpt-6-astra/gpt-6.1-sol 同一行），18:55:03 刷新后置顶名仍在、count=141。
 
+## 白嫖免费车道 · 第二批（2026-12-22 晚）
+
+`uncensored-hub`(3010) 新增两条车道，`unc:` 前缀进 Codex 模型栏（priority 15–19，组 `[免费·Kilo]` / `[免费·LLM7]`），目录 141 → **146 条**：
+
+| slug | hub 模型 | 线路 | 实测 |
+|---|---|---|---|
+| `unc:kilo-auto-free` | `kilo/kilo-free/kilo-auto/free` | 3010 → dsh 8326 → Kilo 网关 | 200 PONG；`codex exec -m unc:kilo-auto-free` exit=0 出「收到」|
+| `unc:kilo-auto-small` | `kilo/kilo-free/kilo-auto/small` | 同上 | 200 PONG |
+| `unc:kilo-nemotron-ultra` | `kilo/kilo-free/nvidia/nemotron-3-ultra-550b-a55b:free` | 同上 | 200 PONG；7871 `/v1/responses` 200 `HUB-OK` |
+| `unc:kilo-nemotron-lightning` | `kilo/kilo-free/nvidia/nemotron-3.5-lightning:free` | 同上 | 200 PONG（max_tokens 400；16 时 content 空、reasoning 有字）|
+| `unc:llm7-gptoss20b` | `llm7/gpt-oss:20b` | 3010 → https://api.llm7.io/v1（Bearer `unused`）| 首测 200 PONG；随后 429「free token allowance」`retry 85704s`≈24h（公共 key 的日额度用尽）|
+
+实现要点：
+- `config.json`：`providers.llm7`（`apiKey: "unused"` 字面量）与 `providers.kilo`（`baseUrl http://127.0.0.1:8326/v1`、`apiKeyFile ~/.dsh/openai-gateway/api-key`）；`aliases` 加 5 条（`kilo-auto-free` → `kilo/kilo-free/kilo-auto/free` 等）。
+- `server.js`：`routeModel` 加 `llm7/`、`kilo/` 前缀；`keyedPayload` 支持 `p.apiKey` 字面量；`runLaneText` / `handleChat` / `/v1/models` 把 `llm7`、`kilo` 与 `kitani`/`inferway` 同一分支处理。
+- 重新应用目录：`node C:\Users\obss\.codex\uncensored-hub\add-unc-catalog.mjs --apply`（11 条 `unc:*` 重建 + 全表按 priority 稳定排序）。
+
+本轮扫过但排除（别再重复踩）：
+- OVH kepler 匿名：Qwen3.5-397B-A17B / DeepSeek-V4.1-Flash-1017 / Qwen3.8-27B / Qwen3.6-27B / Qwen3.5-9B / gemma-4-26b-a4b / Mistral-Small-3.2-24B / nemotron3-nano-30b 曾 200 出字，随后 `429 API rate limit exceeded`，头 `x-ratelimit-limit-year: 1`、`retry-after: 817232` → 不入栏。
+- Pollinations：`/models` 只剩 `openai-fast`，调用报 `Invalid model or alias: openai/gpt-6-luna:classic`。
+- DuckDuckGo AI Chat：`duckduckgo.com` 000（本机不通）。
+- dsh 8326 里其它候选：`our-free-model/*` 502 fetch failed、`trae/*` 502 rate limit、`aggregate/auto` 502 无候选、`deepseek-account/*` 402 Insufficient Balance；8330 freellmpool `auto`/`llm7/fast` 502 all providers exhausted。
+- Kilo 其余：`kilo-auto/balanced|frontier|efficient`、`thinkingmachines/inkling-small`、`nemotron-3-super-120b`、`poolside/laguna-s-2.1`、`cohere/north-mini-code`、`dots-3-note-preview`、`liquid/lfm-2.5-2.6b` 均 502/404。
+
 ## 验收证据（2026-12-22）
 
 ```
