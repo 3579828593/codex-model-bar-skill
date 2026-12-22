@@ -61,6 +61,26 @@ description: 维护本机 Codex 模型选择栏与模型路由：新增/调整 D
 - Responses 适配：`instructions` + `input` → messages；Codex 的 ~43k 字符 18 tools 请求会被裁剪进上游窗口并去 tools（**纯对话，无工具调用**）；Horde 输出会去掉 `<think>` 与回显尾巴。
 - 探针：`node C:\Users\obss\.codex\uncensored-hub\probe.mjs --horde`（`--horde` 会排队，几分钟）。
 
+## GPT-6.2 置顶（2026-12-22 晚）
+
+- 目录顶部两条：`gpt-6.2-astra`（priority -60）、`gpt-6.2-sol`（-59），显示名 `[GPT·置顶] GPT-6.2 Astra / Sol`；
+  1M 上下文、`input_modalities ["text","image"]`、档位 low/medium/high/xhigh/max、默认 high（来自 wb2api `/v1/models` 元数据）。
+- 现状实测：6.2 只有两条通道且都不可用 —— ① onemin(7870) `429 insufficient_quota`；② wb2api(7863) `400 model_unavailable: upstream 11158 model not allowed for account type`。
+  jarvis / openminds 都**不提供 6.2**（「贾维斯没有 gpt-6.2-astra」/ 404）；welfare 的 `gpt-6.3-astra` 已暂停，`gpt-6-astra`、`gpt-6.1-sol` 正常。
+- 因此 `codex-hub.js` 的 `handleGpt62` 三级回退：**onemin → wb2api → welfare**（astra→`gpt-6-astra`，sol→`gpt-6.1-sol`），日志前缀 `G62 ...`。
+  实测 `curl 7871/v1/responses model=gpt-6.2-astra` → `onemin fail(SSE response.failed) → wb2api fail 400 → welfare(gpt-6-astra) ok 200`，总 36.6s，`G62-OK` 命中；
+  `codex exec -m gpt-6.2-astra` / `-m gpt-6.2-sol` 均 exit=0、「收到」。
+- 1min 桥失败时是 **HTTP 200 + SSE `event: response.failed`**，所以 `attemptProxy` 先窥探响应首 250 字节，遇 `response.failed` 判失败走下一家。
+- 1min 桥（`C:\Users\obss\.codex\onemin\onemin-bridge.js`, 7870）本次临时拉起验证过（429 额度不足）后停回 DOWN 原状；要复验：`cmd /c work\start-onemin.cmd`（PowerShell 调 WMI/Start-Process 会被本机策略拦）。
+
+## 自动整理模型列表（参考 GitHub 社区 models.dev）
+
+- 命令：`node C:\Users\obss\.codex\uncensored-hub\organize-catalog.mjs [--apply] [--no-fetch]`
+- 参考源：`https://models.dev/api.json`（GitHub 开源项目 sst/models.dev，330 个 provider），缓存 `~/.codex/uncensored-hub/cache/models.dev.json`（12h TTL）。
+- 做的事：① 确保 gpt-6.2 置顶两条存在；② `[GPT…]` 组按社区 `release_date` 降序重排 priority（**只改 priority**）；③ 自检：非 priority 字段 drift 必须 = 0 才写回（先备份 `.bak-organize-<UTC>`）。
+- 实测 12-22：`gpt-6.2-astra`(2026-11-17)、`gpt-6.2-sol`(2026-11-17) 置顶；`gpt-6.1-sol`(09-29) 与 `gpt-6-astra`(09-04) 互换 priority（-24 / -23）；旧 139 条 missing=0，非 priority 字段只有 refresh 的池数描述在变。
+- `refresh-catalog.js` 的 skip 已把 `gpt-6.2` 前缀并入（与 gpt-6-astra/gpt-6.1-sol 同一行），18:55:03 刷新后置顶名仍在、count=141。
+
 ## 验收证据（2026-12-22）
 
 ```
