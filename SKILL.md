@@ -140,6 +140,8 @@ refresh 18:30:03 跑过之后 unc:* 显示名保留（139 条不变）
 
 ## 文件索引
 
+> 资源收集、聚合站/聚合插件/GitHub 社区清单与验收 SOP 见兄弟技能 `free-llm-harvest`（`C:\Users\obss\.codex\skills\free-llm-harvest\SKILL.md`，仓库 `3579828593/free-llm-harvest-skill`）。
+
 | 路径 | 作用 |
 |---|---|
 | `C:\Users\obss\.codex\config.toml` | `model` / `model_provider` / `model_catalog_json` |
