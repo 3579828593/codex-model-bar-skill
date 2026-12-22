@@ -105,6 +105,13 @@ description: 维护本机 Codex 模型选择栏与模型路由：新增/调整 D
 - dsh 8326 里其它候选：`our-free-model/*` 502 fetch failed、`trae/*` 502 rate limit、`aggregate/auto` 502 无候选、`deepseek-account/*` 402 Insufficient Balance；8330 freellmpool `auto`/`llm7/fast` 502 all providers exhausted。
 - Kilo 其余：`kilo-auto/balanced|frontier|efficient`、`thinkingmachines/inkling-small`、`nemotron-3-super-120b`、`poolside/laguna-s-2.1`、`cohere/north-mini-code`、`dots-3-note-preview`、`liquid/lfm-2.5-2.6b` 均 502/404。
 
+## 自动巡检（每周日 09:30）
+
+- 脚本：`C:\Users\obss\.codex\uncensored-hub\patrol.mjs`（+ `patrol.cmd` 包装），日志 `logs\patrol.log`、报告 `logs\patrol-report.json`。
+- 计划任务：`CodexFreeLanePatrol`（`schtasks /Create /TN CodexFreeLanePatrol /SC WEEKLY /D SUN /ST 09:30 /TR "<...>\patrol.cmd" /F`，Interactive only；手动触发 `schtasks /Run /TN CodexFreeLanePatrol`）。
+- 做什么：查 3010/7871 `/health`（掉了自动 `start.cmd` / `hub.ps1 start`）；逐条真发 PONG（`free-ai`、4 个 kilo、`llm7-gptoss20b`），`max_tokens 512`；判据「HTTP 200 且 content 非空 或 reasoning 非空」；AI Horde 只查 `/v1/models` 可达（不排队长测）。
+- 2026-12-22 首跑：`5/7 lanes ok`（4 Kilo + horde models；free-ai 403、llm7 429 如实记 false）。
+
 ## 验收证据（2026-12-22）
 
 ```
