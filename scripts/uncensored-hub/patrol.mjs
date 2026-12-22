@@ -108,7 +108,7 @@ report.hub7871 = { ok: h2.ok, status: h2.status || h2.error };
 say('hub7871 ok=' + h2.ok);
 
 // 逐车道：默认只测已确认的关键车道，避免长时间排队（AI Horde 只做 API 可达性检查）
-const CHATS = ['free-ai', 'kilo-auto-free', 'kilo-auto-small', 'kilo-nemotron-ultra', 'kilo-nemotron-lightning', 'llm7-gptoss20b'];
+const CHATS = ['free-ai', 'kilo-auto-free', 'kilo-auto-small', 'kilo-nemotron-ultra', 'kilo-nemotron-lightning', 'llm7-gptoss20b', 'ds-cline-v4flash', 'ds-amd-v41flash'];
 if (h.ok) {
   for (const m of CHATS) {
     const p = await probe(m);
