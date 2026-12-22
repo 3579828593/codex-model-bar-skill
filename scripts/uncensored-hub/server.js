@@ -156,6 +156,8 @@ function routeModel(model) {
   if (m.startsWith('horde/')) return { lane: 'horde', modelId: m.slice('horde/'.length) };
   if (m.startsWith('kitani/')) return { lane: 'kitani', modelId: m.slice('kitani/'.length) };
   if (m.startsWith('inferway/')) return { lane: 'inferway', modelId: m.slice('inferway/'.length) };
+  if (m.startsWith('llm7/')) return { lane: 'llm7', modelId: m.slice('llm7/'.length) };
+  if (m.startsWith('kilo/')) return { lane: 'kilo', modelId: m.slice('kilo/'.length) };
   return null;
 }
 
@@ -350,7 +352,7 @@ async function runLaneText(body) {
     const out = await callHorde(route.modelId, body, {});
     return { text: out.text, model: 'horde/' + route.modelId, lane: 'horde' };
   }
-  if (route.lane === 'kitani' || route.lane === 'inferway') {
+  if (route.lane === 'kitani' || route.lane === 'inferway' || route.lane === 'llm7' || route.lane === 'kilo') {
     const out = await callKeyed(route.lane, route.modelId, body);
     return { text: (((out.choices || [])[0] || {}).message || {}).content || '', model: route.lane + '/' + route.modelId, lane: route.lane };
   }
@@ -616,7 +618,7 @@ async function callHorde(modelId, body, opts) {
 function keyedPayload(provider, modelId, body) {
   const p = P[provider];
   if (!p || p.enabled === false) throw new Error(provider + ' disabled');
-  const key = readKey(p.apiKeyFile);
+  const key = p.apiKey || readKey(p.apiKeyFile);
   if (!key) throw new Error(provider + ' needs a key: put it in ' + p.apiKeyFile + ' (free account, no card)');
   const payload = Object.assign({}, body, { model: modelId, stream: false });
   delete payload.stream_options;
@@ -690,6 +692,12 @@ async function handleModels(res) {
       data.push({ id: prov + '/' + id, object: 'model', owned_by: prov, description: prov + ' free-tier account key' });
     }
   }
+  for (const prov of ['llm7', 'kilo']) {
+    if (!P[prov] || P[prov].enabled === false) continue;
+    for (const id of (P[prov].models || [])) {
+      data.push({ id: prov + '/' + id, object: 'model', owned_by: prov, description: prov + ' free lane' });
+    }
+  }
   sendJson(res, 200, { object: 'list', data: data });
 }
 
@@ -757,7 +765,7 @@ async function handleChat(req, res, rawBody) {
       return;
     }
 
-    if (route.lane === 'kitani' || route.lane === 'inferway') {
+    if (route.lane === 'kitani' || route.lane === 'inferway' || route.lane === 'llm7' || route.lane === 'kilo') {
       const p = P[route.lane];
       const kp = keyedPayload(route.lane, route.modelId, body);
       if (stream) {
